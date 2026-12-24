@@ -22,6 +22,12 @@ The **Privacy** tab (`/?tab=privacy`) surfaces the TV's telemetry, advertising, 
 
     Lists every data collection agreement recorded on the TV, grouped by subject, with switches to withdraw consent (kept off: the server switches one off again if the TV turns it back on, for example at boot). Accepting new terms is left to LG's own menus.
 
+-   **AirPlay & HomeKit**
+
+    ---
+
+    Keeps AirPlay and HomeKit working while the general Terms of Use stay withdrawn. LG's AirPlay app refuses to connect until those terms are accepted; switched on here, the server patches that app in memory so it runs as if they were, without accepting any agreement or switching on any data collection. Shown only on TVs whose AirPlay app is a build Glasshouse knows how to patch. See [AirPlay and HomeKit with the general terms withdrawn](../IMPLEMENTATION.md#airplay-and-homekit-with-the-general-terms-withdrawn).
+
 -   **Advertising ID & cookies**
 
     ---

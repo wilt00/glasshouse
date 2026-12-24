@@ -61,6 +61,7 @@ var appsModule = require('./lib/apps');
 var pushedApps = require('./lib/pushedapps');
 var btStandby = require('./lib/btstandby');
 var usbPower = require('./lib/usbpower');
+var airplayPatch = require('./lib/airplaypatch');
 var inputType = require('./lib/inputtype');
 var signin = require('./lib/signin');
 var iconServer = require('./lib/iconserver');
@@ -761,7 +762,7 @@ audioCapabilities.init({ luna: luna, lunaCached: lunaCached, clearLunaCache: cle
 btAudio.init({ luna: luna, clearLunaCache: clearLunaCache });
 game.init({ lunaCached: lunaCached, inputKey: telemetry.inputKey });
 appHosts.init({});
-privacy.init({ stateDir: __dirname, luna: luna, lunaCached: lunaCached, config: CONFIG, lgSettings: lgSettings, services: servicesModule, appHosts: CLI_MODE ? null : appHosts });
+privacy.init({ stateDir: __dirname, luna: luna, lunaCached: lunaCached, config: CONFIG, lgSettings: lgSettings, services: servicesModule, appHosts: CLI_MODE ? null : appHosts, airplayPatch: airplayPatch });
 oled.init({ luna: luna, lunaFirst: lunaTransport.callFirst, config: CONFIG });
 audioLevels.init({ webos: telemetry.detectWebosVersion() });
 screenColour.init({ luna: luna });
@@ -1147,6 +1148,7 @@ nosignal.init({ luna: luna, config: CONFIG, inputNames: telemetry.inputNameMap,
 nosignal.apply();
 btStandby.init({ stateDir: __dirname, webosVersion: telemetry.detectWebosVersion() });
 usbPower.init({ stateDir: __dirname });
+airplayPatch.init({ stateDir: __dirname });
 inputType.init({ luna: luna, Subscription: lunaTransport.Subscription, stateDir: __dirname });
 signin.init({ stateDir: __dirname });
 telemetry.init({
@@ -1291,6 +1293,7 @@ controls.init({
   luna: luna,
   btStandby: btStandby,
   usbPower: usbPower,
+  airplayPatch: airplayPatch,
   inputType: inputType,
   relayHolds: function () { return homerelay.running(); },
   guideSwapped: function () { return remoteKeys.pressSwapped('guide'); },
@@ -1850,6 +1853,7 @@ if (!CLI_MODE) {
 }
 
 if (!CLI_MODE) servicesModule.startEnforcing();
+if (!CLI_MODE) airplayPatch.start();
 if (!CLI_MODE) appDns.start();
 if (!CLI_MODE) appsModule.syncLauncherPort(CONFIG.port);
 if (!CLI_MODE) pushedApps.start();

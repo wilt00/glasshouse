@@ -904,6 +904,45 @@ flag is a read-modify-write.
 A flag that sticks still only records what the TV stored. It does not prove LG
 honours it, and the value may be mirrored against the account server-side.
 
+---
+
+## AirPlay and HomeKit with the general terms withdrawn
+
+The AirPlay service (`/usr/sbin/airplay`) will not show its AirPlay or HomeKit
+setup page, accept an incoming AirPlay session (`receiveConnectionRequest`), or
+run its MFi key check until `webos_luna_info_getEulaStatus` returns true, which
+it does only while `eulaStatus.generalTermsAllowed` is set. With the general
+Terms of Use withdrawn the phone sees the TV and then shows "Unable to Connect",
+though AirPlay reaches no LG service and needs none.
+
+The flag cannot carry the fix. The Terms of Use document is needed by flags that
+cannot be switched off, so the panel never withdraws it on its own (above);
+where it has not been accepted at all, writing `generalTermsAllowed` on its own
+is rebuilt from the agreement documents at boot, and the privacy subsystem holds
+the collection flags off regardless. Accepting the terms to reach AirPlay is the
+thing being avoided.
+
+So `lib/airplaypatch.js` patches the service instead, on the `lib/guidepatch`
+model (the Guide key, below). `getEulaStatus` reads one cached byte and returns
+it; its four callers are the AirPlay page, the HomeKit page,
+`receiveConnectionRequest` and the MFi key check, and none of them is telemetry.
+The byte it returns is forced to 1 - its last instruction, `mov r0,r5`, becomes
+`movs r0,#1` - so the service runs as if the general terms were accepted while
+no `eulaStatus` flag is written and no data-collection consent (ACR, ads, voice,
+log upload) is touched; each of those is another service reading its own flag
+from the settings database, which this does not write.
+
+The binary is read from the TV and recognised by the SHA-256 of its bytes with
+the changed place put back, so a build changed anywhere else, or one not listed,
+is left alone. A patched copy is written beside Glasshouse's own files and
+bind-mounted over LG's, which stays as it is on the read-only rootfs; the
+service is stopped so the hub starts it again on the copy at the next request.
+A restart of the TV drops the mount, and the server reapplies it at its next
+start from the choice kept in `/var/lib/tvweb/airplay-patch.json`. Switching it
+off unmounts the copy and stops the service for LG's own binary again. The owner
+switches it on the Privacy tab, and the registry of builds carries one entry so
+far (an OLED48A2PUA on webOS 7.2.0).
+
 `returnValue: true` is the service accepting the call, not evidence it stored
 anything - writing the file directly looks exactly as successful. Every write
 from the panel is read back before it reports success, so a TV where the

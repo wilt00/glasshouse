@@ -533,6 +533,7 @@ var cachedPrivacy = null;
 var lgSettingsModule = null;
 /** @type {typeof import('./apphosts')} */
 var appHostsModule = null;
+var airplayPatchModule = null;
 var lastPrivacyCheck = 0;
 var consentGroups = null;
 var consentMapFound = false;
@@ -1678,6 +1679,11 @@ function collectPrivacy(cb) {
 
   var out = { ok: true, consent: readConsentFlags(), consentWritable: config.allowControl,
               consentGroups: CONSENT_GROUPS };
+  if (airplayPatchModule) {
+    try {
+      out.airplay = { supported: airplayPatchModule.status().supported, enabled: airplayPatchModule.enabled() };
+    } catch (e) { out.airplay = null; }
+  }
 
   runningDaemons(function (daemons, ps) {
     out.daemons = daemons;
@@ -2017,6 +2023,7 @@ function init(opts) {
   if (opts.lgSettings) lgSettingsModule = opts.lgSettings;
   if (opts.services) servicesModule = opts.services;
   if (opts.appHosts !== undefined) appHostsModule = opts.appHosts;
+  if (opts.airplayPatch) airplayPatchModule = opts.airplayPatch;
   if (opts.airplayFs) airplayFs = opts.airplayFs;
   execFn = opts.exec || execFile;
   if (opts.luna) luna = opts.luna;

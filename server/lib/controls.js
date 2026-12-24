@@ -163,6 +163,7 @@ var resettimeModule = null;
 var homeModule = null;
 var btStandbyModule = null;
 var usbPowerModule = null;
+var airplayPatchModule = null;
 /** @type {typeof import('./inputtype')} */
 var inputTypeModule = null;
 /** @type {typeof import('./homebar')} */
@@ -1065,6 +1066,14 @@ function doControl(action, value, cb, verifyRouting) {
       if (!btStandbyModule) return cb({ ok: false, error: 'not offered on this TV' });
       return btStandbyModule.setEnabled(value === true || value === 'on' || value === 'ON' || value === 'true', function (r) {
         telemetry.clearCache();
+        cb(r);
+      });
+
+    case 'airplayPatch':
+      if (!airplayPatchModule || !airplayPatchModule.status().supported) return cb({ ok: false, error: 'not offered on this TV' });
+      return airplayPatchModule.setEnabled(value === true || value === 'on' || value === 'ON' || value === 'true', function (r) {
+        telemetry.clearCache();
+        if (privacy) privacy.clearCache();
         cb(r);
       });
 
@@ -1989,6 +1998,7 @@ function init(opts) {
   if (opts.home) homeModule = opts.home;
   if (opts.btStandby) btStandbyModule = opts.btStandby;
   if (opts.usbPower) usbPowerModule = opts.usbPower;
+  if (opts.airplayPatch) airplayPatchModule = opts.airplayPatch;
   if (opts.inputType) inputTypeModule = opts.inputType;
   if (opts.homeBar) homeBarModule = opts.homeBar;
   if (opts.republishDiscovery) republishDiscoveryFn = opts.republishDiscovery;

@@ -507,6 +507,29 @@ async function loadPrivacy() {
       ? esc(t('pv.consent.note', 'These write to the TV and survive a reboot. A flag records what the TV stored \u2014 it is not proof LG honours it.'))
       : esc(t('pv.consent.readOnly', 'Controls are disabled in config.json, so these can only be read. Change them on the TV under {path}.'))
           .replace('{path}', '<b>' + esc(t('pv.consent.path', 'Settings \u2192 General \u2192 About This TV \u2192 User Agreements')) + '</b>');
+
+    // No payload, or a build the patch does not know: nothing to switch. The
+    // toggle follows the same config.allowControl flag as the agreements above.
+    const ap = d.airplay;
+    if (!ap || !ap.supported) {
+      q('pv-airplay').innerHTML = pvRow(
+        esc(t('pv.airplay.row', 'Keep AirPlay & HomeKit working')),
+        esc(t('pv.airplay.unsupported', 'Not offered: this TV\u2019s AirPlay app is not a build Glasshouse knows how to patch.')),
+        `<span class="pill idle">${esc(t('pv.unknown', 'Unknown'))}</span>`);
+      q('pv-airplay-cur').textContent = '';
+      q('pv-airplay-note').innerHTML = '';
+    } else {
+      q('pv-airplay').innerHTML = pvRow(
+        esc(t('pv.airplay.row', 'Keep AirPlay & HomeKit working')),
+        esc(t('pv.airplay.detail', 'With the general terms withdrawn, LG\u2019s AirPlay app refuses to connect. On, it runs as if they were accepted.')),
+        d.consentWritable
+          ? renderToggle({ id: 'airplay-toggle', cls: ap.enabled ? 'good' : 'warn',
+              label: ap.enabled ? t('common.on', 'On') : t('common.off', 'Off'),
+              next: ap.enabled ? '0' : '1' })
+          : `<span class="pill ${ap.enabled ? 'good' : 'warn'}">${esc(ap.enabled ? t('common.on', 'On') : t('common.off', 'Off'))}</span>`);
+      q('pv-airplay-cur').textContent = ap.enabled ? t('common.on', 'On') : t('common.off', 'Off');
+      q('pv-airplay-note').innerHTML = esc(t('pv.airplay.note', 'This sets no agreement flag and turns on no LG data collection. It survives a reboot and is undone when switched off.'));
+    }
     /* A folded section still has to say where it stands, or folding it just
        hides the answer. Off is the private setting, so the count is of the
        agreements that are on. */
@@ -645,6 +668,14 @@ q('pv-consent').addEventListener('click', async (ev) => {
   btn.textContent = '...';
   const r = await sendCommand('consent', { key: btn.dataset.key, enabled: btn.dataset.next === '1' });
   if (!r || !r.ok) { btn.disabled = false; loadPrivacy(); return; }
+  loadPrivacy();
+});
+q('pv-airplay').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('#airplay-toggle');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = '...';
+  await sendCommand('airplayPatch', btn.dataset.next === '1');
   loadPrivacy();
 });
 
